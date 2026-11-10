@@ -236,6 +236,12 @@ If the runtime has no `close()` of its own, set `native_close = False` in `bench
 Planned next: `pydantic-ai` message history and the `modelcontextprotocol/python-sdk` session layer — neither is built yet.
 The remaining openai-agents backends (`RedisSession`, `MongoDBSession`, `DaprSession`, `EncryptedSession`) need a live service or key and are deliberately not stubbed in `bench/adapters.py`, because a mocked backend would produce a verdict about the mock.
 
+## Consumers
+
+Independent adapters that read this benchmark's published reports. Listed when the adapter is public and its ingestion is tested by its author, not by us.
+
+- [hippoley/SSCI-Semantic-WriteSet](https://github.com/hippoley/SSCI-Semantic-WriteSet) ingests the `observed_effect_trace` that `ARIB-REPLAY-001` publishes (`seq`, `store_index`, `effect_key`, `content_digest`, `authorized_effects`), rejects count mismatches and unordered traces, and keeps count-only historical reports labelled `derived_benchmark_summary`. Thread: [#1](https://github.com/tonydzi/agent-runtime-integrity-bench/issues/1).
+
 ## Provenance & disclosure
 
 Built by [Palo Alto AI Research Lab](https://github.com/tonydzi).

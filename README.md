@@ -8,7 +8,7 @@ A test kit that breaks the memory storage of AI agent frameworks on purpose, to 
 ## Quick start
 1. Install Python 3.12 and git.
 2. Run `git clone https://github.com/tonydzi/agent-runtime-integrity-bench`, then `cd` into the folder.
-3. Run `python3.12 -m venv .venv`, then `.venv/bin/pip install -r requirements.txt` (Windows: `.\.venv\Scripts\python.exe -m pip install -r requirements-full.txt`).
+3. Run `python3.12 -m venv .venv`, then `.venv/bin/pip install -r requirements-full.txt` (Windows: `py -3.12 -m venv .venv`, then `.\.venv\Scripts\python.exe -m pip install -r requirements-full.txt`). Use `requirements-full.txt` on every system: the published results were measured with it, and the lighter `requirements.txt` skips one of the four backends (named in a SKIPPED line on stderr).
 4. Run `.venv/bin/python selftest.py`, then `.venv/bin/python run_bench.py`.
 
 **Done when:** `selftest.py` prints "SELFTEST OK" and `run_bench.py` prints a summary table. It takes about three minutes, needs no API key and no internet. Exit code 1 from `run_bench.py` is normal: it means the benchmark found problems, which is its job.
@@ -40,9 +40,10 @@ Windows PowerShell: use `py -3.12 -m venv .venv` and `.\.venv\Scripts\python.exe
 
 ### Verify
 ```bash
-python selftest.py   # stdlib only; last line: SELFTEST OK: 4 checks held on good store; 13 defects/errors caught across 7 mutants; exit 0
-python run_bench.py  # exit 0 all held, 1 violations found and reported (expected today), 4 harness error
+.venv/bin/python selftest.py   # stdlib only; last line: SELFTEST OK: 4 checks held on good store; 13 defects/errors caught across 7 mutants; exit 0
+.venv/bin/python run_bench.py  # exit 0 all held, 1 violations found and reported (expected today), 4 harness error
 ```
+(PowerShell: `.\.venv\Scripts\python.exe` instead of `.venv/bin/python`.) Use the venv interpreter for `run_bench.py`: the system Python does not have `openai-agents` and the run fails. `selftest.py` passing proves only that the checker itself catches seeded defects (it does not need the library); it says nothing about the library. A real `run_bench.py` run prints a summary table and, if a backend was not installed, a `SKIPPED (dependency not installed): ...` line on stderr: with `requirements-full.txt` there must be no SKIPPED line. The run takes about three minutes.
 Compare your JSON with the dated files in `results/` (for example `results/2026-10-09-openai-agents-0.23.1.json`). Verdicts can differ if the `openai-agents` version differs, so state the version you ran.
 
 ### Uninstall / rollback

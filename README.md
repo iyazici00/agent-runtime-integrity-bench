@@ -1,5 +1,61 @@
 # agent-runtime-integrity-bench
 
+A test kit that breaks the memory storage of AI agent frameworks on purpose, to see if they fail loudly or lose your data quietly.
+
+**Who it's for:** engineers who store agent chat history in a database and want to know it is safe.
+**What you get:** a pass or fail verdict per check for four storage backends of the `openai-agents` library, with dated JSON reports.
+
+## Quick start
+1. Install Python 3.12 and git.
+2. Run `git clone https://github.com/tonydzi/agent-runtime-integrity-bench`, then `cd` into the folder.
+3. Run `python3.12 -m venv .venv`, then `.venv/bin/pip install -r requirements.txt` (Windows: `.\.venv\Scripts\python.exe -m pip install -r requirements-full.txt`).
+4. Run `.venv/bin/python selftest.py`, then `.venv/bin/python run_bench.py`.
+
+**Done when:** `selftest.py` prints "SELFTEST OK" and `run_bench.py` prints a summary table. It takes about three minutes, needs no API key and no internet. Exit code 1 from `run_bench.py` is normal: it means the benchmark found problems, which is its job.
+
+> Want an AI agent to do it for you? Paste this to Claude Code / Codex / Cursor:
+> "Read the 'For AI agents' section of https://github.com/tonydzi/agent-runtime-integrity-bench and set it up for me."
+
+## For AI agents
+
+### Preconditions
+- Python 3.12 (CI also runs 3.10 and 3.13 for the self-test). git. Works on Linux, macOS, Windows, WSL2.
+- Network only for `pip install`. No API keys, no model calls, no accounts.
+- Do not install into the system Python: use a virtual environment.
+
+### Reproduce
+```bash
+git clone https://github.com/tonydzi/agent-runtime-integrity-bench
+cd agent-runtime-integrity-bench
+python3.12 -m venv .venv
+.venv/bin/pip install -r requirements-full.txt   # adds SQLAlchemy; requirements.txt skips that backend
+.venv/bin/python selftest.py
+.venv/bin/python run_bench.py --json report.json
+```
+Windows PowerShell: use `py -3.12 -m venv .venv` and `.\.venv\Scripts\python.exe` in place of `.venv/bin/python`.
+
+### Configure
+- Options of `run_bench.py`: `--scenario s2|s3|all`, `--adapter sqlite|async-sqlite|advanced-sqlite|sqlalchemy|all`, `--json PATH`, `--run-date YYYY-MM-DD`.
+- With only `requirements.txt`, the `sqlalchemy` adapter is reported as skipped. Asking for it by name then exits 4.
+
+### Verify
+```bash
+python selftest.py   # stdlib only; last line: SELFTEST OK: 4 checks held on good store; 13 defects/errors caught across 7 mutants; exit 0
+python run_bench.py  # exit 0 all held, 1 violations found and reported (expected today), 4 harness error
+```
+Compare your JSON with the dated files in `results/` (for example `results/2026-10-09-openai-agents-0.23.1.json`). Verdicts can differ if the `openai-agents` version differs, so state the version you ran.
+
+### Uninstall / rollback
+Delete the clone folder, which holds the `.venv`. Nothing is installed globally.
+
+### Rules for the agent
+- Treat exit 1 from `run_bench.py` as a result, not an install failure. Exit 4 is a real failure: report it.
+- Run `selftest.py` before trusting any benchmark output.
+- Never edit or rewrite files in `results/`. Add a new dated file instead.
+- Do not publish claims about the third-party library without re-running the benchmark and naming the version.
+
+## Details
+
 [![selftest](https://github.com/tonydzi/agent-runtime-integrity-bench/actions/workflows/selftest.yml/badge.svg)](https://github.com/tonydzi/agent-runtime-integrity-bench/actions/workflows/selftest.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 

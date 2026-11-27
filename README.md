@@ -298,6 +298,7 @@ The remaining openai-agents backends (`RedisSession`, `MongoDBSession`, `DaprSes
 Independent adapters that read this benchmark's published reports. Listed when the adapter is public and its ingestion is tested by its author, not by us.
 
 - [hippoley/SSCI-Semantic-WriteSet](https://github.com/hippoley/SSCI-Semantic-WriteSet) ingests the `observed_effect_trace` that `ARIB-REPLAY-001` publishes (`seq`, `store_index`, `effect_key`, `content_digest`, `authorized_effects`), rejects count mismatches and unordered traces, and keeps count-only historical reports labelled `derived_benchmark_summary`. Thread: [#1](https://github.com/tonydzi/agent-runtime-integrity-bench/issues/1).
+- Third-party reproduction of `ARIB-REPLAY-001` on `openai-agents` 0.19.4 and 0.23.1 (sqlite, async-sqlite, advanced-sqlite, sqlalchemy): [cross-version receipt](https://github.com/hippoley/SpatialRuntime/blob/314a32796a94f73654cfe42259060f50e935f1e0/interop/external-results/runs/arib-cross-version-2026-11-26.json) by hippoley, pinned at our commit `c7b9ba1`. Reproduced by the author, not re-run by us; it reruns this harness and is not an independent storage oracle. Thread: [#1](https://github.com/tonydzi/agent-runtime-integrity-bench/issues/1).
 
 ## Provenance & disclosure
 

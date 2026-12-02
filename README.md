@@ -35,7 +35,7 @@ python3.12 -m venv .venv
 Windows PowerShell: use `py -3.12 -m venv .venv` and `.\.venv\Scripts\python.exe` in place of `.venv/bin/python`.
 
 ### Configure
-- Options of `run_bench.py`: `--scenario s2|s3|all`, `--adapter sqlite|async-sqlite|advanced-sqlite|sqlalchemy|all`, `--json PATH`, `--run-date YYYY-MM-DD`.
+- Options of `run_bench.py`: `--scenario s2|s3|all`, `--adapter sqlite|async-sqlite|advanced-sqlite|sqlalchemy|all`, `--json PATH` (parent directory must already exist), `--run-date YYYY-MM-DD` (a valid calendar date). Invalid arguments exit 2 before checks run. The report is printed to stdout even if a later JSON file write fails.
 - With only `requirements.txt`, the `sqlalchemy` adapter is reported as skipped. Asking for it by name then exits 4.
 
 ### Verify
@@ -261,7 +261,7 @@ Verdicts are `held`, `violated`, `error` — and `not_applicable`, for a contrac
 Abstaining is a first-class outcome here: it is recorded in the report and printed in the summary, never dropped, and a report in which *every* check abstained exits 4 rather than 0, because nothing was measured (`run_bench.py`).
 An adapter cannot use it to dodge grading either — the "this runtime has no close()" claim is checked against the runtime object, and a false claim is a harness error, not an abstention (`LyingNoCloseStore` in `selftest.py`).
 
-Exit codes are part of the contract (`run_bench.py`): `0` all invariants held · `1` violations found and reported · `4` the harness itself failed.
+Exit codes are part of the contract (`run_bench.py`): `0` all invariants held · `1` violations found and reported · `2` invalid command-line arguments · `4` the harness itself failed.
 A dead harness must never look like a clean run — that, too, is a lesson from a production watchdog that reported green while its subject was gone.
 
 The harness proves it can tell good from bad before you trust it, via `selftest.py`:

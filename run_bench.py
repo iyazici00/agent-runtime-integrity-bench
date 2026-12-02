@@ -7,7 +7,7 @@ Usage:
     python run_bench.py --adapter async-sqlite   # one adapter
     python run_bench.py --json results/run.json  # persist machine-readable report
 
-Exit codes: 0 all invariants held · 1 violations found and reported · 4 harness error.
+Exit codes: 0 all invariants held · 1 violations found and reported · 2 usage error · 4 harness error.
 """
 
 from __future__ import annotations
@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import datetime
 import sys
+from pathlib import Path
 
 from bench import core, s2_replay, s3_concurrent_memory
 from bench.adapters import ADAPTERS, is_available
@@ -25,14 +26,26 @@ SCENARIOS = {
 }
 
 
+def iso_date(value: str) -> str:
+    try:
+        parsed = datetime.date.fromisoformat(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError("expected a date in YYYY-MM-DD format") from None
+    if parsed.isoformat() != value:
+        raise argparse.ArgumentTypeError("expected a date in YYYY-MM-DD format")
+    return value
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--scenario", choices=[*SCENARIOS, "all"], default="all")
     ap.add_argument("--adapter", choices=[*ADAPTERS, "all"], default="all")
     ap.add_argument("--json", dest="json_path", default=None)
-    ap.add_argument("--run-date", default=None,
+    ap.add_argument("--run-date", type=iso_date, default=None,
                     help="override run date stamp (default: today UTC)")
     args = ap.parse_args()
+    if args.json_path and not Path(args.json_path).parent.is_dir():
+        ap.error(f"--json parent directory does not exist: {Path(args.json_path).parent}")
 
     scenarios = list(SCENARIOS) if args.scenario == "all" else [args.scenario]
     adapters = list(ADAPTERS) if args.adapter == "all" else [args.adapter]
@@ -43,7 +56,7 @@ def main() -> int:
     unavailable = [n for n in adapters if not is_available(ADAPTERS[n])]
     if unavailable and args.adapter != "all":
         print(f"ERROR: adapter '{args.adapter}' is unavailable "
-              f"(missing optional dependency; see requirements.txt)", file=sys.stderr)
+              f"(missing optional dependency; see requirements-full.txt)", file=sys.stderr)
         return 4
     if unavailable:
         print(f"SKIPPED (dependency not installed): {', '.join(unavailable)}", file=sys.stderr)

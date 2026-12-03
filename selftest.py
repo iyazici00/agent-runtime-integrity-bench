@@ -258,6 +258,46 @@ def main() -> int:
     if empty_code != 4:
         failures.append(f"empty report exited {empty_code}, expected 4")
 
+    # Invalid CLI input is a usage error, not a benchmark result or crash.
+    import subprocess
+    import tempfile
+    from pathlib import Path
+
+    runner = Path(__file__).resolve().with_name("run_bench.py")
+    with tempfile.TemporaryDirectory() as temp:
+        cases = [
+            ["--run-date", "2026-02-30"],
+            ["--run-date", "20261202"],
+            ["--json", str(Path(temp) / "missing" / "report.json")],
+        ]
+        for args in cases:
+            result = subprocess.run(
+                [sys.executable, str(runner), *args], capture_output=True, text=True,
+            )
+            if result.returncode != 2 or result.stdout.strip() or "usage:" not in result.stderr:
+                failures.append(f"invalid CLI {args!r}: expected usage exit 2 and no report; "
+                                f"got {result.returncode}")
+
+    # A late output-file failure must not discard the measured report.
+    import json
+
+    captured = io.StringIO()
+    with tempfile.TemporaryDirectory() as tmpdir:
+        with contextlib.redirect_stdout(captured):
+            try:
+                emit(good, str(Path(tmpdir) / "missing" / "report.json"), "1970-01-01")
+            except OSError:
+                pass
+            else:
+                failures.append("emit unexpectedly wrote to a missing directory")
+    try:
+        report = json.loads(captured.getvalue())
+        if (report.get("run_date") != "1970-01-01"
+                or report.get("findings") != json.loads(json.dumps([f.to_dict() for f in good]))):
+            failures.append("failed JSON write lost or changed the measured report")
+    except (ValueError, TypeError):
+        failures.append("failed JSON write did not emit a complete JSON report")
+
     if failures:
         print("SELFTEST FAIL")
         for line in failures:

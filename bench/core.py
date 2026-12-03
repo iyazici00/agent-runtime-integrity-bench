@@ -104,10 +104,10 @@ def emit(findings: list[Finding], json_path: str | None, run_date: str,
         "findings": [f.to_dict() for f in findings],
     }
     text = json.dumps(report, indent=2, ensure_ascii=False)
+    print(text, flush=True)
     if json_path:
         with open(json_path, "w", encoding="utf-8") as fh:
             fh.write(text + "\n")
-    print(text)
 
     print("\n== summary ==", file=sys.stderr)
     for name in report["skipped_adapters"]:

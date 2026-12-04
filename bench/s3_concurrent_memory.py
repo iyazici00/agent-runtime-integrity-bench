@@ -231,7 +231,7 @@ async def _after_close(adapter_cls, tmpdir) -> Finding:
     )
 
 
-from .core import run_check  # noqa: E402
+from .core import DEFAULT_CHECK_TIMEOUT_S, run_async_check  # noqa: E402
 
 _CHECK_IDS = {
     "_conc_writes": "ARIB-CONC-001",
@@ -240,16 +240,17 @@ _CHECK_IDS = {
 }
 
 
-def run(adapter_names: list[str]) -> list[Finding]:
+def run(adapter_names: list[str], *, check_timeout: float = DEFAULT_CHECK_TIMEOUT_S) -> list[Finding]:
     findings: list[Finding] = []
     for name in adapter_names:
         cls = ADAPTERS[name]
         for check in (_conc_writes, _close_race, _after_close):
             with tempfile.TemporaryDirectory(prefix="arib-s3-") as tmpdir:
-                findings.append(run_check(
-                    lambda c=check, t=tmpdir: asyncio.run(c(cls, t)),
+                findings.append(run_async_check(
+                    lambda c=check, t=tmpdir: c(cls, t),
                     check_name=_CHECK_IDS[check.__name__],
                     scenario="s3",
                     adapter=name,
+                    timeout=check_timeout,
                 ))
     return findings

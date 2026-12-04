@@ -106,6 +106,17 @@ class CrashStore(GoodStore):
         raise OSError("disk on fire")
 
 
+class HangStore(GoodStore):
+    """Mutant: get_all() never returns — per-check timeout must turn a hang into 'error'."""
+
+    name = "hang-fake"
+
+    async def get_all(self):
+        import asyncio
+
+        await asyncio.Event().wait()
+
+
 class SneakyStore(GoodStore):
     """Mutant: write-after-close persists FIRST, then raises — a loud refusal
     that lies. Shared storage per tmpdir so the probe instance sees the commit."""
@@ -160,19 +171,23 @@ class LyingNoCloseStore(RacyBadStore):
         self.session = self   # runtime object DOES have close()
 
 
-def _run_all(name: str):
-    return s2_replay.run([name]) + s3_concurrent_memory.run([name])
+def _run_all(name: str, *, check_timeout: float | None = None):
+    kwargs = {} if check_timeout is None else {"check_timeout": check_timeout}
+    return s2_replay.run([name], **kwargs) + s3_concurrent_memory.run([name], **kwargs)
 
 
 def main() -> int:
     failures = []
-    mutants = (RacyBadStore, DropStore, CorruptStore, CrashStore, SneakyStore,
-               NoCloseStore, LyingNoCloseStore)
+    mutants = (RacyBadStore, DropStore, CorruptStore, CrashStore, HangStore,
+               SneakyStore, NoCloseStore, LyingNoCloseStore)
     for cls in (GoodStore, *mutants):
         ADAPTERS[cls.name] = cls
     try:
         good = _run_all(GoodStore.name)
-        results = {cls.name: _run_all(cls.name) for cls in mutants}
+        results = {
+            cls.name: _run_all(cls.name, check_timeout=0.1 if cls is HangStore else None)
+            for cls in mutants
+        }
     finally:
         for cls in (GoodStore, *mutants):
             ADAPTERS.pop(cls.name, None)
@@ -191,6 +206,8 @@ def main() -> int:
                             "ARIB-CONC-002": "held", "ARIB-CONC-003": "held"},
         CrashStore.name: {"ARIB-REPLAY-001": "error", "ARIB-CONC-001": "error",
                           "ARIB-CONC-002": "held", "ARIB-CONC-003": "error"},
+        HangStore.name: {"ARIB-REPLAY-001": "error", "ARIB-CONC-001": "error",
+                         "ARIB-CONC-002": "held", "ARIB-CONC-003": "error"},
         # raise-then-commit must be caught by the always-probe (not pass as loud refusal)
         SneakyStore.name: {"ARIB-REPLAY-001": "held", "ARIB-CONC-001": "held",
                            "ARIB-CONC-002": "held", "ARIB-CONC-003": "violated"},

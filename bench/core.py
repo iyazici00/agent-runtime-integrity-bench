@@ -20,6 +20,7 @@ Exit codes of run_bench.py follow the same discipline:
 
 from __future__ import annotations
 
+import asyncio
 import dataclasses
 import json
 import platform
@@ -27,11 +28,12 @@ import subprocess
 import sys
 import traceback
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Awaitable, Callable
 
 from bench import __version__
 
 REPORT_SCHEMA = 2
+DEFAULT_CHECK_TIMEOUT_S = 30.0
 
 VERDICT_HELD = "held"
 VERDICT_VIOLATED = "violated"
@@ -71,6 +73,41 @@ def run_check(fn: Callable[[], Finding], *, check_name: str, scenario: str,
             verdict=VERDICT_ERROR,
             evidence={"harness_traceback": traceback.format_exc()},
         )
+
+
+def run_async_check(
+    coro_fn: Callable[[], Awaitable[Finding]],
+    *,
+    check_name: str,
+    scenario: str,
+    adapter: str,
+    timeout: float = DEFAULT_CHECK_TIMEOUT_S,
+) -> Finding:
+    """Run an async check under a wall-clock timeout and crash-guard.
+
+    Covers async coroutines blocked on awaits (locks, events, network I/O).
+    Does NOT cancel a synchronous call blocked inside ``asyncio.to_thread``
+    (for example a hung ``SQLiteSession.close()``), because Python worker
+    threads cannot be forcibly cancelled.
+    """
+    async def _bounded() -> Finding:
+        return await asyncio.wait_for(coro_fn(), timeout=timeout)
+
+    def _run() -> Finding:
+        try:
+            return asyncio.run(_bounded())
+        except (asyncio.TimeoutError, TimeoutError):
+            return Finding(
+                id=check_name,
+                scenario=scenario,
+                adapter=adapter,
+                invariant="(check did not complete)",
+                fault="(check did not complete)",
+                verdict=VERDICT_ERROR,
+                evidence={"harness_error": f"check exceeded {timeout:g}s wall clock"},
+            )
+
+    return run_check(_run, check_name=check_name, scenario=scenario, adapter=adapter)
 
 
 def environment() -> dict[str, str]:

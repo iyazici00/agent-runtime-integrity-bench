@@ -23,9 +23,15 @@ from __future__ import annotations
 import dataclasses
 import json
 import platform
+import subprocess
 import sys
 import traceback
+from pathlib import Path
 from typing import Any, Callable
+
+from bench import __version__
+
+REPORT_SCHEMA = 2
 
 VERDICT_HELD = "held"
 VERDICT_VIOLATED = "violated"
@@ -82,6 +88,25 @@ def environment() -> dict[str, str]:
     return env
 
 
+def _git_commit() -> str:
+    """Short git commit hash for the harness tree, or 'unknown' if unavailable."""
+    repo_root = Path(__file__).resolve().parent.parent
+    if not (repo_root / ".git").exists():
+        return "unknown"
+    try:
+        proc = subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"],
+            cwd=repo_root,
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return "unknown"
+    commit = proc.stdout.strip()
+    return commit if proc.returncode == 0 and commit else "unknown"
+
+
 def emit(findings: list[Finding], json_path: str | None, run_date: str,
          skipped_adapters: list[str] | None = None) -> int:
     # zero findings = the harness did no work; a disabled/empty run must never
@@ -96,6 +121,9 @@ def emit(findings: list[Finding], json_path: str | None, run_date: str,
         return 4
     report = {
         "bench": "agent-runtime-integrity-bench",
+        "schema_version": REPORT_SCHEMA,
+        "harness_version": __version__,
+        "harness_commit": _git_commit(),
         "run_date": run_date,
         "environment": environment(),
         # what did NOT run belongs in the report too: an omitted adapter and a

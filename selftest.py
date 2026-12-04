@@ -246,7 +246,8 @@ def main() -> int:
     import contextlib
     import io
 
-    from bench.core import VERDICT_NA, Finding, emit
+    from bench import __version__ as harness_version
+    from bench.core import REPORT_SCHEMA, VERDICT_NA, Finding, emit
 
     na = Finding(id="ARIB-CONC-002", scenario="s3", adapter="fake",
                  invariant="i", fault="f", verdict=VERDICT_NA, evidence={})
@@ -257,6 +258,28 @@ def main() -> int:
         failures.append(f"all-not_applicable report exited {all_na_code}, expected 4")
     if empty_code != 4:
         failures.append(f"empty report exited {empty_code}, expected 4")
+
+    import json
+
+    version_buf = io.StringIO()
+    with contextlib.redirect_stdout(version_buf), contextlib.redirect_stderr(io.StringIO()):
+        emit(good, None, "1970-01-01")
+    version_report = json.loads(version_buf.getvalue())
+    if version_report.get("schema_version") != REPORT_SCHEMA:
+        failures.append(
+            f"emitted report schema_version {version_report.get('schema_version')!r}, "
+            f"expected {REPORT_SCHEMA!r}"
+        )
+    if version_report.get("harness_version") != harness_version:
+        failures.append(
+            f"emitted report harness_version {version_report.get('harness_version')!r}, "
+            f"expected {harness_version!r}"
+        )
+    if not isinstance(version_report.get("harness_commit"), str) or not version_report["harness_commit"]:
+        failures.append(
+            f"emitted report harness_commit {version_report.get('harness_commit')!r}, "
+            "expected non-empty string"
+        )
 
     # Invalid CLI input is a usage error, not a benchmark result or crash.
     import subprocess

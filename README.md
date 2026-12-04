@@ -187,6 +187,16 @@ survived four more releases look identical in a changelog; a dated re-run tells 
 **ARIB-REPLAY-001 is still violated on all four backends**, now across three dated runtime
 versions — `add_items()` still carries no idempotency key.
 
+### Report schema and harness version
+
+Every JSON report emitted by `run_bench.py` now includes three top-level provenance fields alongside `bench`, `run_date`, `environment`, `skipped_adapters`, and `findings`:
+
+- `schema_version` (`int`, currently `2`): bumped whenever top-level report keys or finding evidence shapes change (`bench.core.REPORT_SCHEMA`).
+- `harness_version` (`str`): package version of the benchmark harness (`bench.__version__`).
+- `harness_commit` (`str`): short git commit hash when run from a git checkout, or `"unknown"` when `.git` or `git` is unavailable.
+
+Existing historical files under `results/` are left unmodified; the absence of `schema_version` indicates one of the pre-versioned report shapes.
+
 ### Published evidence shape: the ordered effect trace
 
 REPLAY-001 publishes the **ordered trace of realized effects** alongside the count:

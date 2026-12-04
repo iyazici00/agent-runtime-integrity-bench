@@ -10,3 +10,5 @@ Imported by: run_bench.py (the CLI) and selftest.py (the harness self-check).
 Nothing here runs at import time - importing the package must stay free of side
 effects, because selftest.py imports the same modules it is judging.
 """
+
+__version__ = "0.2.0"

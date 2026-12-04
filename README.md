@@ -40,7 +40,7 @@ Windows PowerShell: use `py -3.12 -m venv .venv` and `.\.venv\Scripts\python.exe
 
 ### Verify
 ```bash
-.venv/bin/python selftest.py   # stdlib only; last line: SELFTEST OK: 4 checks held on good store; 13 defects/errors caught across 7 mutants; exit 0
+.venv/bin/python selftest.py   # stdlib only; last line: SELFTEST OK: 4 checks held on good store; 16 defects/errors caught across 8 mutants; exit 0
 .venv/bin/python run_bench.py  # exit 0 all held, 1 violations found and reported (expected today), 4 harness error
 ```
 (PowerShell: `.\.venv\Scripts\python.exe` instead of `.venv/bin/python`.) Use the venv interpreter for `run_bench.py`: the system Python does not have `openai-agents` and the run fails. `selftest.py` passing proves only that the checker itself catches seeded defects (it does not need the library); it says nothing about the library. A real `run_bench.py` run prints a summary table and, if a backend was not installed, a `SKIPPED (dependency not installed): ...` line on stderr: with `requirements-full.txt` there must be no SKIPPED line. The run takes about three minutes.
@@ -280,7 +280,7 @@ The harness proves it can tell good from bad before you trust it, via `selftest.
 .venv/bin/python selftest.py
 ```
 
-It runs every check against a correct in-memory store, where everything must hold, and then against seven mutants in `selftest.py` carrying the defect classes above:
+It runs every check against a correct in-memory store, where everything must hold, and then against eight mutants in `selftest.py` carrying the defect classes above (including `HangStore` for per-check wall-clock timeouts, configurable via `--check-timeout`):
 
 - `RacyBadStore` — the close-race and no dedup;
 - `DropStore` — write-after-close silently dropped;
@@ -334,7 +334,7 @@ live run on the versions stated in the report; the run was repeated and the
 verdict set was identical; the dependency-missing paths were exercised in a
 clean environment without SQLAlchemy installed (skipped-by-name → exit 1 with
 the skip recorded in the report, named explicitly → exit 4); the self-test
-covers all seven mutants in `selftest.py`. They also went through an external code review before
+covers all eight mutants in `selftest.py`. They also went through an external code review before
 publication, which rejected the first version of the `SQLAlchemySession`
 result as a manufactured finding — that objection is why those two cells read
 `n/a` above instead of red. What does **not** back them: a second pair of

@@ -79,17 +79,18 @@ async def _replay(adapter_cls, tmpdir) -> Finding:
     )
 
 
-from .core import run_check  # noqa: E402
+from .core import DEFAULT_CHECK_TIMEOUT_S, run_async_check  # noqa: E402
 
 
-def run(adapter_names: list[str]) -> list[Finding]:
+def run(adapter_names: list[str], *, check_timeout: float = DEFAULT_CHECK_TIMEOUT_S) -> list[Finding]:
     findings: list[Finding] = []
     for name in adapter_names:
         with tempfile.TemporaryDirectory(prefix="arib-s2-") as tmpdir:
-            findings.append(run_check(
-                lambda n=name, t=tmpdir: asyncio.run(_replay(ADAPTERS[n], t)),
+            findings.append(run_async_check(
+                lambda n=name, t=tmpdir: _replay(ADAPTERS[n], t),
                 check_name="ARIB-REPLAY-001",
                 scenario="s2",
                 adapter=name,
+                timeout=check_timeout,
             ))
     return findings

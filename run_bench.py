@@ -36,6 +36,16 @@ def iso_date(value: str) -> str:
     return value
 
 
+def positive_float(value: str) -> float:
+    try:
+        parsed = float(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError("expected a positive number of seconds") from None
+    if parsed <= 0:
+        raise argparse.ArgumentTypeError("expected a positive number of seconds")
+    return parsed
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--scenario", choices=[*SCENARIOS, "all"], default="all")
@@ -43,6 +53,8 @@ def main() -> int:
     ap.add_argument("--json", dest="json_path", default=None)
     ap.add_argument("--run-date", type=iso_date, default=None,
                     help="override run date stamp (default: today UTC)")
+    ap.add_argument("--check-timeout", type=positive_float, default=core.DEFAULT_CHECK_TIMEOUT_S,
+                    help="per-check wall-clock timeout in seconds (default: %(default)gs)")
     args = ap.parse_args()
     if args.json_path and not Path(args.json_path).parent.is_dir():
         ap.error(f"--json parent directory does not exist: {Path(args.json_path).parent}")
@@ -65,7 +77,7 @@ def main() -> int:
 
     findings = []
     for s in scenarios:
-        findings.extend(SCENARIOS[s](adapters))
+        findings.extend(SCENARIOS[s](adapters, check_timeout=args.check_timeout))
     return core.emit(findings, args.json_path, run_date, skipped_adapters=unavailable)
 
 

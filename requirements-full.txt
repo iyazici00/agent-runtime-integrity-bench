@@ -1,5 +1,6 @@
-# Everything in the core install, plus the optional dependency of the
-# `sqlalchemy` adapter. This is what CI installs and what the published
-# results were measured with.
+# Everything in the core install, plus the optional dependencies of the
+# `sqlalchemy` and `encrypted-sqlite` adapters. This is what CI installs
+# and what the published results were measured with.
 -r requirements.txt
 sqlalchemy[asyncio]
+openai-agents[encrypt]

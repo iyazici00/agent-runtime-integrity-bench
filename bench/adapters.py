@@ -144,6 +144,44 @@ class SQLAlchemySessionAdapter:
         await self.session.engine.dispose()
 
 
+class EncryptedSessionAdapter:
+    """openai-agents EncryptedSession wrapping SQLiteSession with a local test key.
+
+    Note on close(): `EncryptedSession` does not define a `close()` method of
+    its own, but `EncryptedSession.__getattr__` forwards attribute lookups to
+    the underlying `SQLiteSession`, so instances expose a callable `close()`.
+    This adapter closes through `self.session` (the wrapper) so the close-semantics
+    checks grade what a user of `EncryptedSession` actually calls.
+    """
+
+    name = "encrypted-sqlite"
+
+    @staticmethod
+    def available() -> bool:
+        return importlib.util.find_spec("cryptography") is not None
+
+    def __init__(self, tmpdir: str):
+        from agents.extensions.memory import EncryptedSession
+        from agents.memory import SQLiteSession
+
+        self.db_path = os.path.join(tmpdir, "encrypted.db")
+        under = SQLiteSession("bench", self.db_path)
+        self.session = EncryptedSession(
+            "bench",
+            underlying_session=under,
+            encryption_key="local-test-key-not-a-secret",
+        )
+
+    async def add(self, items):
+        await self.session.add_items(items)
+
+    async def get_all(self):
+        return await self.session.get_items()
+
+    async def close(self):
+        await asyncio.to_thread(self.session.close)
+
+
 ADAPTERS = {
     a.name: a
     for a in (
@@ -151,6 +189,7 @@ ADAPTERS = {
         AsyncSQLiteSessionAdapter,
         AdvancedSQLiteSessionAdapter,
         SQLAlchemySessionAdapter,
+        EncryptedSessionAdapter,
     )
 }
 

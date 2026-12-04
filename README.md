@@ -264,7 +264,7 @@ Three minutes, no API key, no network, no model call — the scenarios in `bench
 With only the core install (`requirements.txt`), the `sqlalchemy` adapter is **named on stderr as skipped and listed in the report under `skipped_adapters`**, and the rest still run; asking for it by name exits 4 instead (`run_bench.py`).
 A backend that did not run must never read as a backend that passed — including to whatever reads the JSON later.
 
-Options: `--scenario s2|s3`, `--adapter sqlite|async-sqlite|advanced-sqlite|sqlalchemy`,
+Options: `--scenario s2|s3`, `--adapter sqlite|async-sqlite|advanced-sqlite|sqlalchemy|encrypted-sqlite`,
 `--json results/run.json`, `--run-date YYYY-MM-DD`.
 
 Verdicts are `held`, `violated`, `error` — and `not_applicable`, for a contract the runtime never claimed (`bench/core.py`).
@@ -301,7 +301,7 @@ One adapter class in [`bench/adapters.py`](bench/adapters.py) with three async m
 If the runtime has no `close()` of its own, set `native_close = False` in `bench/adapters.py`: the close checks will abstain instead of grading a stand-in the harness invented.
 
 Planned next: `pydantic-ai` message history and the `modelcontextprotocol/python-sdk` session layer — neither is built yet.
-The remaining openai-agents backends (`RedisSession`, `MongoDBSession`, `DaprSession`, `EncryptedSession`) need a live service or key and are deliberately not stubbed in `bench/adapters.py`, because a mocked backend would produce a verdict about the mock.
+The remaining openai-agents backends (`RedisSession`, `MongoDBSession`, `DaprSession`) need a live service and are deliberately not stubbed in `bench/adapters.py`, because a mocked backend would produce a verdict about the mock.
 
 ## Consumers
 
@@ -372,7 +372,7 @@ findings get fixed upstream and said so in the same file format it used to repor
 - **Human eyes on the two newest adapters.** `AdvancedSQLiteSession` and `SQLAlchemySession` are
   reproducible-and-machine-reviewed; the README says so per claim, and that is a gap, not a style.
 - **Platforms we do not cover:** free-threaded builds, uvloop.
-  `RedisSession` / `MongoDBSession` / `DaprSession` / `EncryptedSession` need a live service and
+  `RedisSession` / `MongoDBSession` / `DaprSession` need a live service and
   are deliberately *not* stubbed — a mock would only produce a verdict about the mock.
 
 Every noticeable change ships as a new release, and a result about someone else's library is a

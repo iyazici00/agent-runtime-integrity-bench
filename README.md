@@ -187,6 +187,13 @@ survived four more releases look identical in a changelog; a dated re-run tells 
 **ARIB-REPLAY-001 is still violated on all four backends**, now across three dated runtime
 versions — `add_items()` still carries no idempotency key.
 
+## Re-run — openai-agents 0.29.0 (2026-12-22): same 16 verdicts as 0.23.1
+
+Raw report: [`results/2026-12-22-openai-agents-0.29.0.json`](results/2026-12-22-openai-agents-0.29.0.json)
+— 16 findings, 10 held, 4 violated, 2 not applicable (Python 3.12.13, macOS, aiosqlite 0.22.1,
+sqlalchemy 2.1.10). Every verdict matches the 0.23.1 report; the four violations are again
+ARIB-REPLAY-001, one per backend.
+
 ### Report schema and harness version
 
 Every JSON report emitted by `run_bench.py` now includes three top-level provenance fields alongside `bench`, `run_date`, `environment`, `skipped_adapters`, and `findings`:

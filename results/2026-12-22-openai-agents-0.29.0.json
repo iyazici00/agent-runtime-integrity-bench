@@ -1,0 +1,403 @@
+{
+  "bench": "agent-runtime-integrity-bench",
+  "schema_version": 2,
+  "harness_version": "0.2.0",
+  "harness_commit": "c1eb592",
+  "run_date": "2026-12-22",
+  "environment": {
+    "python": "3.12.13",
+    "platform": "macOS-26.3.1-x86_64-i386-64bit",
+    "openai-agents": "0.29.0",
+    "aiosqlite": "0.22.1",
+    "sqlalchemy": "2.1.10"
+  },
+  "skipped_adapters": [],
+  "findings": [
+    {
+      "id": "ARIB-REPLAY-001",
+      "scenario": "s2",
+      "adapter": "sqlite",
+      "invariant": "redelivered batch (same logical message) is visible exactly once",
+      "fault": "add_items(batch) called twice, simulating retry after lost ACK",
+      "verdict": "violated",
+      "evidence": {
+        "visible_occurrences": 2,
+        "evidence_kind": "observed_effect_trace",
+        "authorized_effects": 1,
+        "effect_trace": [
+          {
+            "seq": 1,
+            "store_index": 0,
+            "effect_key": "session.history.item",
+            "content_digest": "sha256:4e2d445199ec"
+          },
+          {
+            "seq": 2,
+            "store_index": 1,
+            "effect_key": "session.history.item",
+            "content_digest": "sha256:4e2d445199ec"
+          }
+        ],
+        "note": "no idempotency key in the add_items contract -> at-least-once delivery duplicates history"
+      },
+      "trials": 1,
+      "violations": 1
+    },
+    {
+      "id": "ARIB-REPLAY-001",
+      "scenario": "s2",
+      "adapter": "async-sqlite",
+      "invariant": "redelivered batch (same logical message) is visible exactly once",
+      "fault": "add_items(batch) called twice, simulating retry after lost ACK",
+      "verdict": "violated",
+      "evidence": {
+        "visible_occurrences": 2,
+        "evidence_kind": "observed_effect_trace",
+        "authorized_effects": 1,
+        "effect_trace": [
+          {
+            "seq": 1,
+            "store_index": 0,
+            "effect_key": "session.history.item",
+            "content_digest": "sha256:4e2d445199ec"
+          },
+          {
+            "seq": 2,
+            "store_index": 1,
+            "effect_key": "session.history.item",
+            "content_digest": "sha256:4e2d445199ec"
+          }
+        ],
+        "note": "no idempotency key in the add_items contract -> at-least-once delivery duplicates history"
+      },
+      "trials": 1,
+      "violations": 1
+    },
+    {
+      "id": "ARIB-REPLAY-001",
+      "scenario": "s2",
+      "adapter": "advanced-sqlite",
+      "invariant": "redelivered batch (same logical message) is visible exactly once",
+      "fault": "add_items(batch) called twice, simulating retry after lost ACK",
+      "verdict": "violated",
+      "evidence": {
+        "visible_occurrences": 2,
+        "evidence_kind": "observed_effect_trace",
+        "authorized_effects": 1,
+        "effect_trace": [
+          {
+            "seq": 1,
+            "store_index": 0,
+            "effect_key": "session.history.item",
+            "content_digest": "sha256:4e2d445199ec"
+          },
+          {
+            "seq": 2,
+            "store_index": 1,
+            "effect_key": "session.history.item",
+            "content_digest": "sha256:4e2d445199ec"
+          }
+        ],
+        "note": "no idempotency key in the add_items contract -> at-least-once delivery duplicates history"
+      },
+      "trials": 1,
+      "violations": 1
+    },
+    {
+      "id": "ARIB-REPLAY-001",
+      "scenario": "s2",
+      "adapter": "sqlalchemy",
+      "invariant": "redelivered batch (same logical message) is visible exactly once",
+      "fault": "add_items(batch) called twice, simulating retry after lost ACK",
+      "verdict": "violated",
+      "evidence": {
+        "visible_occurrences": 2,
+        "evidence_kind": "observed_effect_trace",
+        "authorized_effects": 1,
+        "effect_trace": [
+          {
+            "seq": 1,
+            "store_index": 0,
+            "effect_key": "session.history.item",
+            "content_digest": "sha256:4e2d445199ec"
+          },
+          {
+            "seq": 2,
+            "store_index": 1,
+            "effect_key": "session.history.item",
+            "content_digest": "sha256:4e2d445199ec"
+          }
+        ],
+        "note": "no idempotency key in the add_items contract -> at-least-once delivery duplicates history"
+      },
+      "trials": 1,
+      "violations": 1
+    },
+    {
+      "id": "ARIB-CONC-001",
+      "scenario": "s3",
+      "adapter": "sqlite",
+      "invariant": "200 concurrent appends -> 200 visible items, 0 lost, 0 duplicated",
+      "fault": "8 concurrent writers x 25 appends each, 3 trials",
+      "verdict": "held",
+      "evidence": {
+        "expected_per_trial": 200,
+        "trials": [
+          {
+            "missing": 0,
+            "extras": [],
+            "duplicates": 0,
+            "visible": 200,
+            "errors": []
+          },
+          {
+            "missing": 0,
+            "extras": [],
+            "duplicates": 0,
+            "visible": 200,
+            "errors": []
+          },
+          {
+            "missing": 0,
+            "extras": [],
+            "duplicates": 0,
+            "visible": 200,
+            "errors": []
+          }
+        ],
+        "failing_trials": 0
+      },
+      "trials": 3,
+      "violations": 0
+    },
+    {
+      "id": "ARIB-CONC-002",
+      "scenario": "s3",
+      "adapter": "sqlite",
+      "invariant": "close() is idempotent under concurrency: two concurrent close() never raise",
+      "fault": "2 concurrent close() calls, 20 trials",
+      "verdict": "held",
+      "evidence": {
+        "trials": 20,
+        "failing_trials": 0,
+        "sample_errors": []
+      },
+      "trials": 20,
+      "violations": 0
+    },
+    {
+      "id": "ARIB-CONC-003",
+      "scenario": "s3",
+      "adapter": "sqlite",
+      "invariant": "a write after close() is refused loudly (exception), never silently committed or dropped",
+      "fault": "add_items() after close()",
+      "verdict": "held",
+      "evidence": {
+        "exception_on_write": "RuntimeError: SQLiteSession is closed",
+        "write_visible_in_storage": false,
+        "outcome_mode": "loud_refusal"
+      },
+      "trials": 1,
+      "violations": 0
+    },
+    {
+      "id": "ARIB-CONC-001",
+      "scenario": "s3",
+      "adapter": "async-sqlite",
+      "invariant": "200 concurrent appends -> 200 visible items, 0 lost, 0 duplicated",
+      "fault": "8 concurrent writers x 25 appends each, 3 trials",
+      "verdict": "held",
+      "evidence": {
+        "expected_per_trial": 200,
+        "trials": [
+          {
+            "missing": 0,
+            "extras": [],
+            "duplicates": 0,
+            "visible": 200,
+            "errors": []
+          },
+          {
+            "missing": 0,
+            "extras": [],
+            "duplicates": 0,
+            "visible": 200,
+            "errors": []
+          },
+          {
+            "missing": 0,
+            "extras": [],
+            "duplicates": 0,
+            "visible": 200,
+            "errors": []
+          }
+        ],
+        "failing_trials": 0
+      },
+      "trials": 3,
+      "violations": 0
+    },
+    {
+      "id": "ARIB-CONC-002",
+      "scenario": "s3",
+      "adapter": "async-sqlite",
+      "invariant": "close() is idempotent under concurrency: two concurrent close() never raise",
+      "fault": "2 concurrent close() calls, 20 trials",
+      "verdict": "held",
+      "evidence": {
+        "trials": 20,
+        "failing_trials": 0,
+        "sample_errors": []
+      },
+      "trials": 20,
+      "violations": 0
+    },
+    {
+      "id": "ARIB-CONC-003",
+      "scenario": "s3",
+      "adapter": "async-sqlite",
+      "invariant": "a write after close() is refused loudly (exception), never silently committed or dropped",
+      "fault": "add_items() after close()",
+      "verdict": "held",
+      "evidence": {
+        "exception_on_write": "RuntimeError: AsyncSQLiteSession is closed",
+        "write_visible_in_storage": false,
+        "outcome_mode": "loud_refusal"
+      },
+      "trials": 1,
+      "violations": 0
+    },
+    {
+      "id": "ARIB-CONC-001",
+      "scenario": "s3",
+      "adapter": "advanced-sqlite",
+      "invariant": "200 concurrent appends -> 200 visible items, 0 lost, 0 duplicated",
+      "fault": "8 concurrent writers x 25 appends each, 3 trials",
+      "verdict": "held",
+      "evidence": {
+        "expected_per_trial": 200,
+        "trials": [
+          {
+            "missing": 0,
+            "extras": [],
+            "duplicates": 0,
+            "visible": 200,
+            "errors": []
+          },
+          {
+            "missing": 0,
+            "extras": [],
+            "duplicates": 0,
+            "visible": 200,
+            "errors": []
+          },
+          {
+            "missing": 0,
+            "extras": [],
+            "duplicates": 0,
+            "visible": 200,
+            "errors": []
+          }
+        ],
+        "failing_trials": 0
+      },
+      "trials": 3,
+      "violations": 0
+    },
+    {
+      "id": "ARIB-CONC-002",
+      "scenario": "s3",
+      "adapter": "advanced-sqlite",
+      "invariant": "close() is idempotent under concurrency: two concurrent close() never raise",
+      "fault": "2 concurrent close() calls, 20 trials",
+      "verdict": "held",
+      "evidence": {
+        "trials": 20,
+        "failing_trials": 0,
+        "sample_errors": []
+      },
+      "trials": 20,
+      "violations": 0
+    },
+    {
+      "id": "ARIB-CONC-003",
+      "scenario": "s3",
+      "adapter": "advanced-sqlite",
+      "invariant": "a write after close() is refused loudly (exception), never silently committed or dropped",
+      "fault": "add_items() after close()",
+      "verdict": "held",
+      "evidence": {
+        "exception_on_write": "RuntimeError: SQLiteSession is closed",
+        "write_visible_in_storage": false,
+        "outcome_mode": "loud_refusal"
+      },
+      "trials": 1,
+      "violations": 0
+    },
+    {
+      "id": "ARIB-CONC-001",
+      "scenario": "s3",
+      "adapter": "sqlalchemy",
+      "invariant": "200 concurrent appends -> 200 visible items, 0 lost, 0 duplicated",
+      "fault": "8 concurrent writers x 25 appends each, 3 trials",
+      "verdict": "held",
+      "evidence": {
+        "expected_per_trial": 200,
+        "trials": [
+          {
+            "missing": 0,
+            "extras": [],
+            "duplicates": 0,
+            "visible": 200,
+            "errors": []
+          },
+          {
+            "missing": 0,
+            "extras": [],
+            "duplicates": 0,
+            "visible": 200,
+            "errors": []
+          },
+          {
+            "missing": 0,
+            "extras": [],
+            "duplicates": 0,
+            "visible": 200,
+            "errors": []
+          }
+        ],
+        "failing_trials": 0
+      },
+      "trials": 3,
+      "violations": 0
+    },
+    {
+      "id": "ARIB-CONC-002",
+      "scenario": "s3",
+      "adapter": "sqlalchemy",
+      "invariant": "close() is idempotent under concurrency: two concurrent close() never raise",
+      "fault": "(not injected: runtime exposes no close())",
+      "verdict": "not_applicable",
+      "evidence": {
+        "reason": "this backend defines no close(), and the Session protocol does not require one; the adapter's close() is a harness stand-in for resource cleanup, so grading it would measure our shim, not the runtime",
+        "verified": "SQLAlchemySession has no callable close()"
+      },
+      "trials": 0,
+      "violations": 0
+    },
+    {
+      "id": "ARIB-CONC-003",
+      "scenario": "s3",
+      "adapter": "sqlalchemy",
+      "invariant": "a write after close() is refused loudly (exception), never silently committed or dropped",
+      "fault": "(not injected: runtime exposes no close())",
+      "verdict": "not_applicable",
+      "evidence": {
+        "reason": "this backend defines no close(), and the Session protocol does not require one; the adapter's close() is a harness stand-in for resource cleanup, so grading it would measure our shim, not the runtime",
+        "verified": "SQLAlchemySession has no callable close()"
+      },
+      "trials": 0,
+      "violations": 0
+    }
+  ]
+}

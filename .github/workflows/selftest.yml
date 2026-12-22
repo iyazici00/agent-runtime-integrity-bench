@@ -54,11 +54,11 @@ jobs:
         with:
           python-version: "3.12"
       - name: install the runtimes under test
-        run: python -m pip install -r requirements-full.txt   # all four backends, incl. SQLAlchemy
+        run: python -m pip install -r requirements-full.txt   # all five adapters, incl. SQLAlchemy and EncryptedSession
       - name: record versions actually measured
         # `|| true`: a no-match grep exits 1 and would fail the step over
         # bookkeeping. The report carries the authoritative versions anyway.
-        run: python -m pip freeze | grep -Ei "^(openai-agents|aiosqlite|sqlalchemy)=" | tee versions.txt || true
+        run: python -m pip freeze | grep -Ei "^(openai-agents|aiosqlite|sqlalchemy|cryptography)=" | tee versions.txt || true
       - name: run the benchmark
         # 0 = all invariants held, 1 = violations found and reported (expected
         # today). ONLY those two pass. Anything else — 4 (harness error), 2

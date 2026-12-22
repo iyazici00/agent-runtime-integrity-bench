@@ -8,7 +8,7 @@ A test kit that breaks the memory storage of AI agent frameworks on purpose, to 
 ## Quick start
 1. Install Python 3.12 and git.
 2. Run `git clone https://github.com/tonydzi/agent-runtime-integrity-bench`, then `cd` into the folder.
-3. Run `python3.12 -m venv .venv`, then `.venv/bin/pip install -r requirements-full.txt` (Windows: `py -3.12 -m venv .venv`, then `.\.venv\Scripts\python.exe -m pip install -r requirements-full.txt`). Use `requirements-full.txt` on every system: the published results were measured with it, and the lighter `requirements.txt` skips one of the four backends (named in a SKIPPED line on stderr).
+3. Run `python3.12 -m venv .venv`, then `.venv/bin/pip install -r requirements-full.txt` (Windows: `py -3.12 -m venv .venv`, then `.\.venv\Scripts\python.exe -m pip install -r requirements-full.txt`). Use `requirements-full.txt` on every system: the published results were measured with it, and the lighter `requirements.txt` skips the `sqlalchemy` and `encrypted-sqlite` adapters (each named in a SKIPPED line on stderr).
 4. Run `.venv/bin/python selftest.py`, then `.venv/bin/python run_bench.py`.
 
 **Done when:** `selftest.py` prints "SELFTEST OK" and `run_bench.py` prints a summary table. It takes about three minutes, needs no API key and no internet. Exit code 1 from `run_bench.py` is normal: it means the benchmark found problems, which is its job.
@@ -28,7 +28,7 @@ A test kit that breaks the memory storage of AI agent frameworks on purpose, to 
 git clone https://github.com/tonydzi/agent-runtime-integrity-bench
 cd agent-runtime-integrity-bench
 python3.12 -m venv .venv
-.venv/bin/pip install -r requirements-full.txt   # adds SQLAlchemy; requirements.txt skips that backend
+.venv/bin/pip install -r requirements-full.txt   # adds SQLAlchemy and cryptography; requirements.txt skips those two adapters
 .venv/bin/python selftest.py
 .venv/bin/python run_bench.py --json report.json
 ```
@@ -267,8 +267,9 @@ with Python 3.10/3.12/3.13, and the full benchmark on both platforms with Python
 
 Three minutes, no API key, no network, no model call — the scenarios in `bench/` exercise session storage, not an LLM.
 
-`requirements-full.txt` adds SQLAlchemy and is what CI installs and what the published results were measured with.
-With only the core install (`requirements.txt`), the `sqlalchemy` adapter is **named on stderr as skipped and listed in the report under `skipped_adapters`**, and the rest still run; asking for it by name exits 4 instead (`run_bench.py`).
+`requirements-full.txt` adds SQLAlchemy and `openai-agents[encrypt]` (cryptography) and is what CI installs and what the published results were measured with.
+The `encrypted-sqlite` adapter (`EncryptedSession` over `SQLiteSession`) is newer than the result tables above: it runs in CI and in your local run, but it has no column in a published table yet, so nothing in this README is a published claim about it.
+With only the core install (`requirements.txt`), the `sqlalchemy` and `encrypted-sqlite` adapters are **named on stderr as skipped and listed in the report under `skipped_adapters`**, and the rest still run; asking for either by name exits 4 instead (`run_bench.py`).
 A backend that did not run must never read as a backend that passed — including to whatever reads the JSON later.
 
 Options: `--scenario s2|s3`, `--adapter sqlite|async-sqlite|advanced-sqlite|sqlalchemy|encrypted-sqlite`,
